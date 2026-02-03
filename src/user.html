@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Generator</title>
+    <link href="./output.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://kit.fontawesome.com/4a6ee406ca.js" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        glow: "0 0 20px rgba(59,130,246,0.5)",
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @media (min-width: 768px) and (max-width: 825px) {
+            main {
+                padding: 1rem !important;
+            }
+
+            #sidebar {
+                width: 200px !important;
+            }
+
+            select,
+            input,
+            button {
+                font-size: 0.9rem !important;
+                padding: 0.4rem 0.6rem !important;
+            }
+
+            .rounded-2xl {
+                border-radius: 0.75rem !important;
+            }
+        }
+
+        @media (min-height: 546px) and (max-height: 593px) {
+            body {
+                overflow-y: auto;
+            }
+
+            main {
+                padding-top: 0.5rem !important;
+                padding-bottom: 0.5rem !important;
+            }
+
+            #sidebar {
+                padding: 1rem !important;
+            }
+        }
+
+        @media (max-width: 1300px) {
+            #right-panel {
+                display: none !important;
+            }
+
+            #toggle-panel-btn {
+                display: flex !important;
+                justify-content: center;
+                align-items: center;
+            }
+
+            #mobile-panel {
+                position: fixed;
+                bottom: 70px;
+                left: 0;
+                width: 100%;
+                max-height: 80vh;
+                overflow-y: auto;
+                background: #f9fafb;
+                padding: 16px;
+                box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+                z-index: 40;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+                border-top-left-radius: 16px;
+                border-top-right-radius: 16px;
+                transform: translateY(100%);
+                opacity: 0;
+                transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+            }
+
+            #mobile-panel.show {
+                transform: translateY(0);
+                opacity: 1;
+            }
+
+            #mobile-panel button {
+                width: 90%;
+            }
+
+            #mobile-panel::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            #mobile-panel::-webkit-scrollbar-thumb {
+                background: #cbd5e1;
+                border-radius: 10px;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .animate-fadeIn {
+            animation: fadeIn 0.3s ease-out;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-900 dark:to-gray-950 text-gray-900 dark:text-gray-100 min-h-screen flex font-sans">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-64 bg-gradient-to-b from-gray-800 to-gray-900 dark:from-gray-950 dark:to-black 
+           text-white flex-col p-6 space-y-6 hidden md:flex shadow-xl rounded-r-2xl fixed md:relative z-40">
+        <nav class="flex flex-col space-y-4">
+            <a href="#" class="flex items-center gap-3 hover:text-blue-400 transition transform hover:translate-x-1">
+                <i class="fas fa-credit-card"></i> International Payments
+            </a>
+            <a href="#" class="flex items-center gap-3 hover:text-blue-400 transition transform hover:translate-x-1">
+                <i class="fas fa-envelope"></i> Contact Us
+            </a>
+        </nav>
+        <div class="mt-auto">
+            <a href="index.html"
+                class="flex items-center gap-2 text-sm hover:text-blue-400 transition transform hover:translate-x-1">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-4 sm:p-6 md:p-10 overflow-x-hidden">
+        <div
+            class="max-w-5xl mx-auto bg-white dark:bg-gray-800 shadow-2xl rounded-2xl p-4 sm:p-6 md:p-8 border border-gray-200 dark:border-gray-700 transition hover:shadow-glow">
+
+            <!-- Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 md:gap-6">
+                <select class="border rounded-xl px-3 sm:px-4 py-2 w-full md:w-auto focus:outline-none focus:ring-2 focus:ring-blue-400 
+         bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600">
+                    <option value="blank">Blank Template</option>
+                    <option value="developer">Developer Template</option>
+                    <option value="webdev">Web Development Template</option>
+                    <option value="marketing">Marketing Template</option>
+                    <option value="travel">Travel Agency Template</option>
+                    <option value="consulting">Consulting Agency Template</option>
+                    <option value="creative">Designer & Creative Agency Template</option>
+                    <option value="education">Training Tutoring & Education Organization Template</option>
+                    <option value="copywriting">Copy Writing & Content Template</option>
+                    <option value="itservice">IT Service Template</option>
+                    <option value="video">Video Production Template</option>
+                    <option value="audio">Audio Production Template</option>
+                    <option value="virtual">Virtual Assistance Template</option>
+                    <option value="photography">Photography & Filming Template</option>
+                </select>
+            </div>
+
+            <!-- Logo + Invoice Info -->
+            <div class="mt-6 flex flex-col md:flex-row justify-between items-center gap-6">
+                <!-- Logo Upload Box -->
+                <div id="logo-container" class="w-full md:w-1/2 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl 
+           flex items-center justify-center py-6 sm:py-8 cursor-pointer hover:border-blue-400 
+           hover:bg-blue-50 dark:hover:bg-gray-700 transition relative overflow-hidden">
+                    <input type="file" id="logo-input" accept="image/*" class="hidden">
+
+                    <!-- Placeholder -->
+                    <div id="logo-placeholder" class="flex flex-col items-center text-gray-500 dark:text-gray-400">
+                        <i class="fas fa-upload text-2xl sm:text-3xl"></i>
+                        <span class="ml-3 text-sm sm:text-base">Upload your logo</span>
+                    </div>
+
+                    <!-- Preview -->
+                    <div id="logo-preview-wrapper" class="hidden flex-col items-center gap-3">
+                        <img id="logo-preview" src="" alt="Logo Preview"
+                            class="max-h-32 object-contain rounded-lg shadow-md">
+
+                        <!-- Buttons under logo -->
+                        <div class="flex gap-3">
+                            <button id="logo-change"
+                                class="flex items-center gap-2 bg-blue-500 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-600 transition">
+                                <i class="fas fa-sync-alt"></i> Change
+                            </button>
+                            <button id="logo-remove"
+                                class="flex items-center gap-2 bg-red-500 text-white px-4 py-2 rounded-lg shadow hover:bg-red-600 transition">
+                                <i class="fas fa-trash-alt"></i> Remove
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Invoice Info -->
+                <div class="text-right w-full md:w-1/2 space-y-3">
+                    <!-- Invoice Type Dropdown -->
+                    <div>
+                        <label for="invoice-type"
+                            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Invoice Type
+                        </label>
+                        <select id="invoice-type" class="w-60 md:w-60 border rounded-lg px-3 py-2 bg-white dark:bg-gray-800 dark:border-gray-600 
+             text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-400">
+                            <option value="invoice">Invoice</option>
+                            <option value="invoice-tax">Invoice Tax</option>
+                            <option value="commercial-invoice">Commercial Invoice</option>
+                            <option value="proforma-invoice">Proforma Invoice</option>
+                            <option value="bill">Bill</option>
+                            <option value="receipt">Receipt</option>
+                            <option value="purchase-order">Purchase Order</option>
+                            <option value="quote">Quote</option>
+                            <option value="estimate">Estimate</option>
+                        </select>
+                    </div>
+
+                    <!-- Invoice Number -->
+                    <div>
+                        <label for="invoice-number" class="text-gray-500 dark:text-gray-400 text-xs sm:text-sm">Invoice
+                            No</label>
+                        <input type="text" id="invoice-number" class="text-lg sm:text-xl font-semibold border rounded-lg px-2 py-1 w-28 text-right
+         bg-white dark:bg-gray-700 dark:border-gray-600 focus:ring-2 focus:ring-blue-400" />
+                    </div>
+
+
+                    <!-- Issue Date (badge style, not editable) -->
+                    <div class="flex items-center justify-end gap-2">
+                        <span class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Issue date:</span>
+                        <span id="issue-date"
+                            class="px-3 py-1 rounded-lg bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300 text-sm font-medium shadow-sm">
+                        </span>
+                    </div>
+
+                    <!-- Due Date with calendar icon -->
+                    <div class="flex items-center justify-end gap-2 mt-2">
+                        <span class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Due date:</span>
+                        <input type="date" id="due-date" class="px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 
+           bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm focus:ring-2 
+           focus:ring-blue-400 focus:border-blue-400 transition text-sm cursor-pointer" />
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Sender & Recipient -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 mt-6">
+                <div id="sender-from"
+                    class="p-4 sm:p-5 border rounded-xl hover:border-blue-400 hover:shadow-md transition cursor-pointer">
+                    <h2 class="font-semibold text-gray-700 dark:text-gray-200 mb-2 sm:mb-3">From</h2>
+                    <p class="flex items-center gap-2 text-gray-500 dark:text-gray-400 text-sm sm:text-base">
+                        <i class="fas fa-building"></i>
+                        <span class="font-medium">Sender name</span>
+                    </p>
+                    <p class="text-xs sm:text-sm text-gray-400">Sender contact details</p>
+                </div>
+
+                <div id="receiver-to"
+                    class="p-4 sm:p-5 border rounded-xl hover:border-blue-400 hover:shadow-md transition cursor-pointer">
+                    <h2 class="font-semibold text-gray-700 dark:text-gray-200 mb-2 sm:mb-3">To</h2>
+                    <p class="flex items-center gap-2 text-gray-500 dark:text-gray-400 text-sm sm:text-base">
+                        <i class="fas fa-user"></i>
+                        <span class="font-medium">Recipient name</span>
+                    </p>
+                    <p class="text-xs sm:text-sm text-gray-400">Recipient contact details</p>
+                </div>
+            </div>
+
+            <!-- Invoice Items -->
+            <div id="items" class="mt-6 sm:mt-8">
+                <button onclick="addItem()" class="w-full border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl py-3 sm:py-4 
+                 text-gray-500 dark:text-gray-400 hover:border-blue-400 hover:text-blue-500 transition ">
+                    + Add new invoice item
+                </button>
+            </div>
+
+
+            <!-- Invoice Summary -->
+            <div class="flex justify-end mt-8 sm:mt-10">
+                <div class="text-right space-y-2 text-sm sm:text-base">
+                    <!-- Currency (left) + Heading (right) -->
+                    <div class="flex items-center justify-end gap-3 mb-2">
+                        <select id="currency" class="border rounded-lg px-2 py-1 w-auto text-sm
+        focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white text-gray-900 
+        dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600">
+                            <option value="PKR" selected>PKR</option>
+                            <option value="INR">INR</option>
+                            <option value="USD">USD</option>
+                        </select>
+                        <h2 class="font-semibold text-gray-700 dark:text-gray-200">Invoice Summary</h2>
+                    </div>
+
+                    <!-- Summary values -->
+                    <p>Subtotal: <span id="subtotal">₨0.00</span></p>
+                    <p>Tax: <span id="tax">₨0.00</span></p>
+                    <p class="font-bold text-lg sm:text-xl">Total: <span id="total">₨0.00</span></p>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex flex-wrap justify-end gap-3 sm:gap-4 mt-8 sm:mt-10">
+                <button
+                    class="px-4 sm:px-5 py-2 bg-gray-200 dark:bg-gray-700 rounded-xl hover:bg-gray-300 dark:hover:bg-gray-600 transition flex items-center gap-2 text-sm sm:text-base">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+                <button
+                    class="px-4 sm:px-5 py-2 bg-blue-500 text-white rounded-xl shadow hover:bg-blue-600 transition flex items-center gap-2 text-sm sm:text-base">
+                    <i class="fas fa-download"></i> Download PDF
+                </button>
+                <button
+                    class="px-4 sm:px-5 py-2 bg-green-500 text-white rounded-xl shadow hover:bg-green-600 transition flex items-center gap-2 text-sm sm:text-base">
+                    <i class="fas fa-save"></i> Save
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Right side Section -->
+    <div id="right-panel" class="mt-14 space-y-3 max-w-sm mx-auto mr-10">
+        <button onclick="openCustomFieldModal()" class="w-full flex items-center justify-center gap-2 border border-blue-400 text-blue-500 px-4 py-3 rounded-lg 
+       font-medium shadow-sm hover:shadow-md hover:bg-blue-50 dark:hover:bg-gray-800 transition">
+            <i class="fas fa-cube"></i> Add custom field
+        </button>
+
+        <button class="w-full flex items-center justify-center gap-2 border border-blue-400 text-blue-500 px-4 py-3 rounded-lg 
+       font-medium shadow-sm hover:shadow-md hover:bg-blue-50 dark:hover:bg-gray-800 transition">
+            <i class="fas fa-building"></i> Add company info
+        </button>
+
+        <button class="w-full flex items-center justify-center gap-2 border border-blue-400 text-blue-500 px-4 py-3 rounded-lg 
+       font-medium shadow-sm hover:shadow-md hover:bg-blue-50 dark:hover:bg-gray-800 transition">
+            <i class="fas fa-user"></i> Add client info
+        </button>
+
+        <button class="w-full flex items-center justify-center gap-2 border border-blue-400 text-blue-500 px-4 py-3 rounded-lg 
+       font-medium shadow-sm hover:shadow-md hover:bg-blue-50 dark:hover:bg-gray-800 transition">
+            <i class="fas fa-pen"></i> Add description
+        </button>
+
+        <button class="w-full flex items-center justify-center gap-2 border border-blue-400 text-blue-500 px-4 py-3 rounded-lg 
+       font-medium shadow-sm hover:shadow-md hover:bg-blue-50 dark:hover:bg-gray-800 transition">
+            <i class="fas fa-dollar-sign"></i> Add payment
+        </button>
+
+        <button class="w-full flex items-center justify-center gap-2 border border-blue-400 text-white bg-blue-500 px-4 py-3 rounded-lg 
+       font-medium shadow-sm hover:shadow-md hover:bg-blue-800 dark:hover:bg-gray-800 transition">
+            <i class="fas fa-trash"></i> Delete Invoice
+        </button>
+
+        <button class="w-full flex items-center justify-center gap-2 border border-blue-400 text-white bg-blue-500 px-4 py-3 rounded-lg 
+       font-medium shadow-sm hover:shadow-md hover:bg-blue-800 dark:hover:bg-gray-800 transition">
+            <i class="fas fa-download"></i> Download PDF
+        </button>
+
+        <button class="w-full flex items-center justify-center gap-2 border border-blue-400 text-white bg-blue-500 px-4 py-3 rounded-lg 
+       font-medium shadow-sm hover:shadow-md hover:bg-blue-800 dark:hover:bg-gray-800 transition">
+            <i class="fas fa-save"></i> Save
+        </button>
+    </div>
+
+    <!-- ✅ Mobile Toggle Button (Top Center) -->
+    <button id="toggle-panel-btn"
+        class="hidden fixed top-3 left-1/2 -translate-x-[50%] text-blue-500 p-0 m-0 shadow-none transition-all z-50">
+        <i id="toggle-icon" class="fas fa-chevron-down text-2xl"></i>
+    </button>
+
+    <!-- ✅ Mobile Slide Panel (same buttons as right panel) -->
+    <div id="mobile-panel"
+        class="hidden fixed top-12 left-0 w-full bg-white dark:bg-gray-800 shadow-md rounded-b-2xl p-4 flex-col items-center gap-3 z-40">
+        <button class="bg-blue-500 text-white px-4 py-2 rounded-lg w-11/12"><i class="fas fa-cube"></i> Add custom
+            field</button>
+        <button class="bg-blue-500 text-white px-4 py-2 rounded-lg w-11/12"><i class="fas fa-building"></i> Add company
+            info</button>
+        <button class="bg-blue-500 text-white px-4 py-2 rounded-lg w-11/12"><i class="fas fa-user"></i> Add client
+            info</button>
+        <button class="bg-blue-500 text-white px-4 py-2 rounded-lg w-11/12"><i class="fas fa-pen"></i> Add
+            description</button>
+        <button class="bg-blue-500 text-white px-4 py-2 rounded-lg w-11/12"><i class="fas fa-dollar-sign"></i> Add
+            payment</button>
+        <button class="bg-gray-700 text-white px-4 py-2 rounded-lg w-11/12"><i class="fas fa-save"></i> Save</button>
+        <button class="bg-green-600 text-white px-4 py-2 rounded-lg w-11/12"><i class="fas fa-download"></i> Download
+            PDF</button>
+    </div>
+
+
+
+
+    <!-- Mobile Menu Toggle -->
+    <button id="menu-toggle"
+        class="fixed bottom-6 right-6 px-4 py-3 bg-blue-500 text-white rounded-full shadow-xl md:hidden hover:bg-blue-600 transition animate-bounce z-50">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sender Modal (Hidden by default) -->
+    <div id="sender-modal"
+        class="fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50 hidden px-2 sm:px-4">
+        <div
+            class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md sm:max-w-2xl lg:max-w-4xl p-4 sm:p-6 md:p-8 transform transition-all scale-95 overflow-y-auto max-h-[90vh]">
+
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center mb-4 sm:mb-6">
+                <h2 class="text-base sm:text-lg md:text-xl font-semibold text-gray-700 dark:text-gray-200">
+                    Sender Information
+                </h2>
+                <button id="close-modal" class="text-gray-500 hover:text-red-500 text-3xl">&times;</button>
+            </div>
+
+            <!-- Sender Form -->
+            <form id="sender-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Company -->
+                <div class="flex flex-col">
+                    <label for="company" class="text-gray-700 dark:text-gray-200 font-medium mb-1">
+                        Company / Sender name <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="company" name="company" required class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 
+         dark:bg-gray-700 dark:border-gray-600 bg-white">
+                </div>
+
+                <!-- Tax -->
+                <div class="flex flex-col">
+                    <label for="tax" class="text-gray-700 dark:text-gray-200 font-medium mb-1">Tax Registration
+                        Number</label>
+                    <input type="text" id="tax" class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 
+          dark:bg-gray-700 dark:border-gray-600 bg-white">
+                </div>
+
+                <!-- First Name -->
+                <div class="flex flex-col">
+                    <label for="fname" class="text-gray-700 dark:text-gray-200 font-medium mb-1">First Name</label>
+                    <input type="text" id="fname" class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 
+         dark:bg-gray-700 dark:border-gray-600 bg-white">
+                </div>
+
+                <!-- Last Name -->
+                <div class="flex flex-col">
+                    <label for="lname" class="text-gray-700 dark:text-gray-200 font-medium mb-1">Last Name</label>
+                    <input type="text" id="lname" class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 
+         dark:bg-gray-700 dark:border-gray-600 bg-white">
+                </div>
+
+                <!-- Address Line 1 -->
+                <div class="flex flex-col sm:col-span-2">
+                    <label for="address1" class="text-gray-700 dark:text-gray-200 font-medium mb-1">Address Line
+                        1</label>
+                    <input type="text" id="address1" class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 
+         dark:bg-gray-700 bg-white dark:border-gray-600">
+                </div>
+
+                <!-- Address Line 2 -->
+                <div class="flex flex-col sm:col-span-2">
+                    <label for="address2" class="text-gray-700 dark:text-gray-200 font-medium mb-1">Address Line
+                        2</label>
+                    <input type="text" id="address2" class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 
+          dark:bg-gray-700 bg-white dark:border-gray-600">
+                </div>
+
+                <!-- Postal Code -->
+                <div class="flex flex-col">
+                    <label for="postal" class="text-gray-700 dark:text-gray-200 font-medium mb-1">Postal Code</label>
+                    <input type="text" id="postal" class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 
+          dark:bg-gray-700 dark:border-gray-600 bg-white">
+                </div>
+
+                <!-- City -->
+                <div class="flex flex-col">
+                    <label for="city" class="text-gray-700 dark:text-gray-200 font-medium mb-1">City</label>
+                    <input type="text" id="city" class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 
+          dark:bg-gray-700 dark:border-gray-600 bg-white">
+                </div>
+
+                <!-- Country -->
+                <div class="flex flex-col">
+                    <label for="country" class="text-gray-700 dark:text-gray-200 font-medium mb-1">Country</label>
+                    <select id="country" class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 
+         dark:bg-gray-700 dark:border-gray-600 bg-white">
+                        <option value="">Select Country</option>
+                        <option value="+93">Afghanistan</option>
+                        <option value="+92">Pakistan</option>
+                        <option value="+91">India</option>
+                        <option value="">UAE</option>
+                        <option value="+44">UK</option>
+                        <option value="+1">USA</option>
+                    </select>
+                </div>
+
+                <!-- Phone -->
+                <div class="flex flex-col">
+                    <label for="phone" class="text-gray-700 dark:text-gray-200 font-medium mb-1">Phone</label>
+                    <div class="flex">
+                        <input type="text" id="phone-code" readonly
+                            class="w-16 sm:w-20 border rounded-l-lg px-2 sm:px-3 py-2 bg-gray-100 dark:bg-gray-600">
+                        <input type="text" id="phone" maxlength="10" pattern="\d{10}" inputmode="numeric" class="flex-1 border rounded-r-lg px-2 sm:px-3 py-2 focus:ring-2 focus:ring-blue-400 
+           dark:bg-gray-700 dark:border-gray-600 bg-white">
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div class="flex flex-col">
+                    <label for="email" class="text-gray-700 dark:text-gray-200 font-medium mb-1">Email</label>
+                    <input type="email" id="email" class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 
+         dark:bg-gray-700 dark:border-gray-600 bg-white">
+                </div>
+
+                <!-- Website -->
+                <div class="flex flex-col">
+                    <label for="website" class="text-gray-700 dark:text-gray-200 font-medium mb-1">Website</label>
+                    <input type="text" id="website" class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 
+         dark:bg-gray-700 dark:border-gray-600 bg-white">
+                </div>
+            </form>
+
+            <!-- Buttons -->
+            <div class="flex flex-col sm:flex-row justify-end gap-3 sm:gap-4 mt-6">
+                <button type="button" id="cancel-modal"
+                    class="px-4 sm:px-5 py-2 rounded-xl bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition">
+                    Cancel
+                </button>
+                <button type="submit" form="sender-form" id="save-sender"
+                    class="px-4 sm:px-5 py-2 rounded-xl bg-blue-500 text-white shadow hover:bg-blue-600 transition">
+                    ✔ Set sender data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recipient Modal (Hidden by default) -->
+    <div id="recipient-modal"
+        class="fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50 hidden px-2 sm:px-4">
+        <div
+            class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md sm:max-w-2xl lg:max-w-4xl p-4 sm:p-6 md:p-8 transform transition-all scale-95 overflow-y-auto max-h-[90vh]">
+
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center mb-4 sm:mb-6">
+                <h2 class="text-base sm:text-lg md:text-xl font-semibold text-gray-700 dark:text-gray-200">
+                    Recipient Information
+                </h2>
+                <button id="close-recipient" class="text-gray-500 hover:text-red-500 text-3xl">&times;</button>
+            </div>
+
+            <!-- Recipient Form -->
+            <form id="recipient-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Company -->
+                <div class="flex flex-col">
+                    <label class="text-gray-700 dark:text-gray-200 font-medium mb-1">
+                        Company name <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="recipient-company" required
+                        class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 dark:bg-gray-700 dark:border-gray-600 bg-white">
+                </div>
+
+                <!-- Country -->
+                <div class="flex flex-col">
+                    <label class="text-gray-700 dark:text-gray-200 font-medium mb-1">Country</label>
+                    <select id="recipient-country"
+                        class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 dark:bg-gray-700 dark:border-gray-600 bg-white">
+                        <option value="">Select Country</option>
+                        <option value="+92">Pakistan</option>
+                        <option value="+91">India</option>
+                        <option value="+1">USA</option>
+                        <option value="+44">UK</option>
+                    </select>
+                </div>
+
+                <!-- First Name -->
+                <div class="flex flex-col">
+                    <label class="text-gray-700 dark:text-gray-200 font-medium mb-1">First Name</label>
+                    <input type="text" id="recipient-fname"
+                        class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 dark:bg-gray-700 dark:border-gray-600 bg-white">
+                </div>
+
+                <!-- Last Name -->
+                <div class="flex flex-col">
+                    <label class="text-gray-700 dark:text-gray-200 font-medium mb-1">Last Name</label>
+                    <input type="text" id="recipient-lname"
+                        class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 dark:bg-gray-700 dark:border-gray-600 bg-white">
+                </div>
+
+                <!-- Email -->
+                <div class="flex flex-col sm:col-span-2">
+                    <label class="text-gray-700 dark:text-gray-200 font-medium mb-1">Email Address <span
+                            class="text-red-500">*</span></label>
+                    <input type="email" id="recipient-email" required
+                        class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 dark:bg-gray-700 dark:border-gray-600 bg-white">
+                </div>
+
+                <!-- Phone -->
+                <div class="flex flex-col sm:col-span-2">
+                    <label class="text-gray-700 dark:text-gray-200 font-medium mb-1">Phone</label>
+                    <div class="flex">
+                        <input type="text" id="recipient-phone-code" readonly
+                            class="w-16 sm:w-20 border rounded-l-lg px-2 sm:px-3 py-2 bg-gray-100 dark:bg-gray-600">
+                        <input type="text" id="recipient-phone" maxlength="10" pattern="\d{10}" inputmode="numeric"
+                            class="flex-1 border rounded-r-lg px-2 sm:px-3 py-2 focus:ring-2 focus:ring-blue-400 
+            dark:bg-gray-700 dark:border-gray-600 bg-white">
+                    </div>
+                </div>
+
+                <!-- Address Line 1 -->
+                <div class="flex flex-col sm:col-span-2">
+                    <label class="text-gray-700 dark:text-gray-200 font-medium mb-1">Address Line 1</label>
+                    <input type="text" id="recipient-address1"
+                        class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 dark:bg-gray-700 bg-white dark:border-gray-600">
+                </div>
+
+                <!-- Address Line 2 -->
+                <div class="flex flex-col sm:col-span-2">
+                    <label class="text-gray-700 dark:text-gray-200 font-medium mb-1">Address Line 2</label>
+                    <input type="text" id="recipient-address2"
+                        class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 dark:bg-gray-700 bg-white dark:border-gray-600">
+                </div>
+
+                <!-- Postal Code -->
+                <div class="flex flex-col">
+                    <label class="text-gray-700 dark:text-gray-200 font-medium mb-1">Postal Code</label>
+                    <input type="text" id="recipient-postal"
+                        class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 dark:bg-gray-700 dark:border-gray-600 bg-white">
+                </div>
+
+                <!-- City -->
+                <div class="flex flex-col">
+                    <label class="text-gray-700 dark:text-gray-200 font-medium mb-1">City</label>
+                    <input type="text" id="recipient-city"
+                        class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 dark:bg-gray-700 dark:border-gray-600 bg-white">
+                </div>
+
+                <!-- Website -->
+                <div class="flex flex-col sm:col-span-2">
+                    <label class="text-gray-700 dark:text-gray-200 font-medium mb-1">Website</label>
+                    <input type="text" id="recipient-website"
+                        class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 dark:bg-gray-700 dark:border-gray-600 bg-white">
+                </div>
+
+                <!-- Invoice Currency -->
+                <div class="flex flex-col">
+                    <label class="text-gray-700 dark:text-gray-200 font-medium mb-1">Invoice Currency</label>
+                    <select id="recipient-currency"
+                        class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 dark:bg-gray-700 dark:border-gray-600 bg-white">
+                        <option>USD</option>
+                        <option>PKR</option>
+                        <option>EUR</option>
+                        <option>GBP</option>
+                    </select>
+                </div>
+
+                <!-- Additional Info -->
+                <div class="flex flex-col sm:col-span-2">
+                    <label class="text-gray-700 dark:text-gray-200 font-medium mb-1">Additional Info</label>
+                    <textarea id="recipient-info" rows="3"
+                        class="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 dark:bg-gray-700 dark:border-gray-600 bg-white"></textarea>
+                </div>
+            </form>
+
+            <!-- Buttons -->
+            <div class="flex flex-col sm:flex-row justify-end gap-3 sm:gap-4 mt-6">
+                <button type="button" id="cancel-recipient"
+                    class="px-4 sm:px-5 py-2 rounded-xl bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition">
+                    Clear
+                </button>
+                <button type="submit" form="recipient-form" id="save-recipient"
+                    class="px-4 sm:px-5 py-2 rounded-xl bg-blue-500 text-white shadow hover:bg-blue-600 transition">
+                    ✔ Set recipient data
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Custom Field Modal -->
+    <div id="custom-field-modal"
+        class="hidden fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50 overflow-y-auto">
+
+        <!-- Modal Content -->
+        <div
+            class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-3xl p-6 sm:p-8 transform transition-all scale-95 my-10">
+
+            <!-- Header -->
+            <div
+                class="flex justify-between items-center border-b pb-3 mb-4 sticky top-0 bg-white dark:bg-gray-800 z-10">
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-100">Add Custom Field</h2>
+                <button onclick="closeCustomFieldModal()"
+                    class="text-gray-500 hover:text-gray-800 dark:hover:text-gray-300">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Scrollable Fields Container -->
+            <div id="fields-container" class="space-y-5 max-h-[60vh] overflow-y-auto pr-2">
+                <!-- Default Field -->
+                <div
+                    class="border border-gray-200 dark:border-gray-700 rounded-xl p-5 space-y-5 field-box bg-gray-50 dark:bg-gray-700/50">
+
+                    <!-- Display Location -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Display location <span class="text-red-500">*</span>
+                        </label>
+                        <select
+                            class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2  focus:ring-blue-500 focus:border-blue-500">
+                            <option>-</option>
+                            <option>Bellow From (Sender)</option>
+                            <option>Bellow To (Reciver)</option>
+                            <option>Above Details</option>
+                        </select>
+                    </div>
+
+                    <!-- Name -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Name <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text"
+                            class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2  focus:ring-blue-500 focus:border-blue-500"
+                            placeholder="Enter field name">
+                    </div>
+
+                    <!-- Content -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Content <span class="text-red-500">*</span>
+                        </label>
+                        <textarea rows="3"
+                            class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2  focus:ring-blue-500 focus:border-blue-500"
+                            placeholder="Enter content here"></textarea>
+                    </div>
+
+                    <!-- Delete Button -->
+                    <div>
+                        <button onclick="deleteField(this)"
+                            class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Buttons -->
+            <div class="flex justify-between items-center pt-5 mt-6">
+                <button onclick="closeCustomFieldModal()"
+                    class="border border-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 px-5 py-2 rounded-md">
+                    Cancel
+                </button>
+
+                <div class="flex gap-3">
+                    <button onclick="addAnotherField()"
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md flex items-center gap-2">
+                        <i class="fas fa-cube"></i> Add Another Field
+                    </button>
+                    <button
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md flex items-center gap-2">
+                        <i class="fas fa-check"></i> Set Custom Field
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // Sidebar toggle (mobile)
+        const menuToggle = document.getElementById("menu-toggle");
+        const sidebar = document.getElementById("sidebar");
+        menuToggle.addEventListener("click", () => {
+            sidebar.classList.toggle("hidden");
+            sidebar.classList.toggle("flex");
+            sidebar.classList.toggle("fixed");
+        });
+
+        // Add Item (Updated with Select/Edit/Delete)
+        function addItem() {
+            const itemsDiv = document.getElementById("items");
+            const div = document.createElement("div");
+            div.className =
+                "grid grid-cols-1 sm:grid-cols-8 gap-3 mt-3 border p-3 rounded-lg bg-gray-50 dark:bg-gray-700 items-center";
+
+            div.innerHTML = `
+    <!-- Item Name -->
+    <input type="text" placeholder="Item name"
+      class="col-span-2 item-name border rounded-lg px-3 py-2 focus:outline-none dark:bg-gray-800 dark:border-gray-600 bg-white">
+
+    <!-- Qty -->
+    <input type="number" placeholder="Qty" value="1" min="1"
+      class="item-qty border rounded-lg px-3 py-2 focus:outline-none dark:bg-gray-800 dark:border-gray-600 bg-white"
+      oninput="calculateTotal()">
+
+    <!-- Price -->
+    <input type="number" placeholder="Unit price" value="0" min="0" step="0.01"
+      class="item-price border rounded-lg px-3 py-2 focus:outline-none dark:bg-gray-800 dark:border-gray-600 bg-white"
+      oninput="calculateTotal()">
+
+    <!-- Tax Dropdown -->
+    <select onchange="calculateTotal()"
+      class="item-tax border rounded-lg px-3 py-2 focus:outline-none dark:bg-gray-800 dark:border-gray-600 bg-white">
+      <option value="0">Non Tax</option>
+      <option value="5">5% VAT</option>
+      <option value="10">10%</option>
+      <option value="15">15%</option>
+    </select>
+
+    <!-- Subtotal -->
+    <div class="subtotal text-right font-medium text-black dark:text-white">Rs0.00</div>
+
+    <!-- Action Buttons -->
+    <div class="flex space-x-3 justify-center">
+      <button class="btn-save text-blue-500 hover:text-blue-700 transition flex items-center justify-center">
+        <i class="fas fa-check-circle"></i>
+      </button>
+      <button class="btn-edit hidden text-green-500 hover:text-green-700 transition flex items-center justify-center">
+        <i class="fas fa-edit"></i>
+      </button>
+      <button class="btn-delete text-red-500 hover:text-red-700 transition flex items-center justify-center">
+        <i class="fas fa-trash"></i>
+      </button>
+    </div>
+
+    <!-- Description -->
+    <textarea placeholder="Description (optional)" rows="2"
+      class="item-desc sm:col-span-8 border rounded-lg px-3 py-2 mt-2 focus:outline-none dark:bg-gray-800 dark:border-gray-600 bg-white"></textarea>
+  `;
+
+            itemsDiv.appendChild(div);
+
+            const saveBtn = div.querySelector(".btn-save");
+            const editBtn = div.querySelector(".btn-edit");
+            const deleteBtn = div.querySelector(".btn-delete");
+            const inputs = div.querySelectorAll("input, select, textarea");
+
+            saveBtn.addEventListener("click", () => {
+                let valid = true;
+                div.querySelectorAll(".item-name, .item-qty, .item-price").forEach(field => {
+                    if (!field.value || field.value.trim() === "" || field.value == 0) {
+                        field.classList.add("border-red-500");
+                        valid = false;
+                    } else {
+                        field.classList.remove("border-red-500");
+                    }
+                });
+
+                if (!valid) return;
+
+                inputs.forEach(i => i.disabled = true);
+
+                saveBtn.classList.add("hidden");
+                editBtn.classList.remove("hidden");
+            });
+
+            editBtn.addEventListener("click", () => {
+                inputs.forEach(i => i.disabled = false);
+
+                saveBtn.classList.remove("hidden");
+                editBtn.classList.add("hidden");
+            });
+
+            deleteBtn.addEventListener("click", () => {
+                div.remove();
+                calculateTotal();
+            });
+
+            calculateTotal();
+        }
+
+
+        // ================================
+        // ✅ Logo Upload + Preview + Save/Remove
+        // ================================
+        const logoContainer = document.getElementById("logo-container");
+        const logoInput = document.getElementById("logo-input");
+        const logoPreviewWrapper = document.getElementById("logo-preview-wrapper");
+        const logoPreview = document.getElementById("logo-preview");
+        const logoPlaceholder = document.getElementById("logo-placeholder");
+        const logoRemove = document.getElementById("logo-remove");
+        const logoChange = document.getElementById("logo-change");
+
+        // ✅ Save Logo to LocalStorage + MongoDB
+        function saveLogoToStorageAndDB(logoPath) {
+            const user = JSON.parse(localStorage.getItem("user")) || { email: "guest@example.com" };
+
+            user.logoPath = logoPath;
+            localStorage.setItem("user", JSON.stringify(user));
+
+            fetch("http://localhost:5000/api/logo", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: user.email, logoPath }),
+            })
+                .then(res => res.json())
+                .then(data => console.log("✅ Logo saved:", data))
+                .catch(err => console.error("❌ Logo save failed:", err));
+        }
+
+        // ✅ Remove Logo
+        function removeLogoFromStorageAndDB() {
+            const user = JSON.parse(localStorage.getItem("user"));
+            if (!user) return;
+
+            delete user.logoPath;
+            localStorage.setItem("user", JSON.stringify(user));
+
+            fetch("http://localhost:5000/api/logo/remove", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: user.email }),
+            })
+                .then(res => res.json())
+                .then(data => console.log("✅ Logo removed:", data))
+                .catch(err => console.error("❌ Logo remove failed:", err));
+        }
+
+        // ✅ Click to upload
+        logoContainer.addEventListener("click", (e) => {
+            if (!["logo-remove", "logo-change"].includes(e.target.id)) {
+                logoInput.click();
+            }
+        });
+
+        // ✅ Upload new logo
+        logoInput.addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const logoPath = event.target.result;
+                    logoPreview.src = logoPath;
+                    logoPreviewWrapper.classList.remove("hidden");
+                    logoPreviewWrapper.classList.add("flex");
+                    logoPlaceholder.classList.add("hidden");
+
+                    saveLogoToStorageAndDB(logoPath);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // ✅ Remove logo
+        logoRemove.addEventListener("click", (e) => {
+            e.stopPropagation();
+            logoPreview.src = "";
+            logoPreviewWrapper.classList.add("hidden");
+            logoPreviewWrapper.classList.remove("flex");
+            logoPlaceholder.classList.remove("hidden");
+            logoInput.value = "";
+
+            removeLogoFromStorageAndDB();
+        });
+
+        // ✅ Change logo
+        logoChange.addEventListener("click", (e) => {
+            e.stopPropagation();
+            logoInput.click();
+        });
+
+        // ✅ Auto-load saved logo if exists
+        window.addEventListener("DOMContentLoaded", () => {
+            G
+            const user = JSON.parse(localStorage.getItem("user"));
+            if (user && user.logoPath) {
+                logoPreview.src = user.logoPath;
+                logoPreviewWrapper.classList.remove("hidden");
+                logoPreviewWrapper.classList.add("flex");
+                logoPlaceholder.classList.add("hidden");
+            }
+        });
+
+        // ====== Issue Date (Live Clock without seconds) ======
+        const issueDateEl = document.getElementById("issue-date");
+        function updateIssueDate() {
+            const now = new Date();
+            const formatted = now.toLocaleDateString("en-GB", {
+                year: "numeric",
+                month: "short",
+                day: "2-digit"
+            }) + " " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            issueDateEl.textContent = formatted;
+        }
+        updateIssueDate();
+        setInterval(updateIssueDate, 1000);
+
+        const dueDateEl = document.getElementById("due-date");
+        const due = new Date();
+        due.setDate(due.getDate() + 7);
+        dueDateEl.valueAsDate = due;
+
+        // Sender Modal Logic
+        const senderBox = document.querySelector("main .grid > div:first-child");
+        const senderModal = document.getElementById("sender-modal");
+        const closeModal = document.getElementById("close-modal");
+        const cancelModal = document.getElementById("cancel-modal");
+        const saveSender = document.getElementById("save-sender");
+
+        if (senderBox) {
+            senderBox.addEventListener("click", () => {
+                senderModal.classList.remove("hidden");
+                senderModal.classList.add("flex");
+            });
+        }
+
+        [closeModal, cancelModal].forEach(btn => {
+            if (btn) {
+                btn.addEventListener("click", () => {
+                    senderModal.classList.add("hidden");
+                    senderModal.classList.remove("flex");
+                });
+            }
+        });
+
+        const countrySelect = document.getElementById("country");
+        if (countrySelect) {
+            countrySelect.addEventListener("change", (e) => {
+                const phoneCodeInput = document.getElementById("phone-code");
+                if (phoneCodeInput) phoneCodeInput.value = e.target.value;
+            });
+        }
+
+        if (saveSender) {
+            saveSender.addEventListener("click", (e) => {
+                e.preventDefault();
+                const form = document.getElementById("sender-form");
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+
+                const company = document.getElementById("company").value;
+                const fname = document.getElementById("fname").value;
+                const lname = document.getElementById("lname").value;
+                const address1 = document.getElementById("address1").value;
+                const address2 = document.getElementById("address2").value;
+                const city = document.getElementById("city").value;
+                const postal = document.getElementById("postal").value;
+                const country = document.getElementById("country").options[document.getElementById("country").selectedIndex].text;
+                const phoneCode = document.getElementById("phone-code").value;
+                const phone = document.getElementById("phone").value;
+                const email = document.getElementById("email").value;
+                const website = document.getElementById("website").value;
+                const tax = document.getElementById("tax").value;
+
+
+                const senderBox = document.querySelector("main .grid > div:first-child");
+
+                if (senderBox) {
+                    senderBox.innerHTML = `
+         <h2 class="font-semibold text-black dark:text-white mb-2 sm:mb-3">From</h2>
+         <p class="flex items-center gap-2 text-black dark:text-white text-sm sm:text-base">
+         <i class="fas fa-building"></i>
+         <span class="font-medium">${company || fname + " " + lname}</span>
+         </p>
+    
+         <!-- Tax Registration Number -->
+         <p class="text-xs sm:text-sm text-black dark:text-white">
+         ${tax ? "Tax Registration No: " + tax : ""}
+         </p>
+
+         <!-- First Name + Last Name -->
+         <p class="text-xs sm:text-sm text-black dark:text-white">
+          ${fname || ""} ${lname || ""}
+         </p>
+
+         <!-- Address -->
+         <p class="text-xs sm:text-sm text-black dark:text-white">
+          ${address1 ? address1 + ", " : ""} 
+          ${address2 ? address2 + ", " : ""} 
+          ${city ? city + " " : ""} 
+          ${postal ? postal + ", " : ""} 
+          ${country || ""}
+         </p>
+
+         <!-- Phone -->
+         <p class="text-xs sm:text-sm text-black dark:text-white">
+         ${phoneCode ? phoneCode + " " : ""}${phone || ""}
+         </p>
+
+         <!-- Email -->
+         <p class="text-xs sm:text-sm text-black dark:text-white">${email || ""}</p>
+
+         <!-- Website -->
+         <p class="text-xs sm:text-sm text-black dark:text-white">${website || ""}</p>
+          `;
+                }
+                senderModal.classList.add("hidden");
+                senderModal.classList.remove("flex");
+            });
+        }
+        // Recipient Modal Logic
+        const recipientBox = document.querySelector("main .grid > div:nth-child(2)");
+        const recipientModal = document.getElementById("recipient-modal");
+        const closeRecipient = document.getElementById("close-recipient");
+        const cancelRecipient = document.getElementById("cancel-recipient");
+        const saveRecipient = document.getElementById("save-recipient");
+
+        if (recipientBox) {
+            recipientBox.addEventListener("click", () => {
+                recipientModal.classList.remove("hidden");
+                recipientModal.classList.add("flex");
+            });
+        }
+
+        [closeRecipient, cancelRecipient].forEach(btn => {
+            if (btn) {
+                btn.addEventListener("click", () => {
+                    recipientModal.classList.add("hidden");
+                    recipientModal.classList.remove("flex");
+                });
+            }
+        });
+
+        const recipientCountry = document.getElementById("recipient-country");
+        if (recipientCountry) {
+            recipientCountry.addEventListener("change", (e) => {
+                document.getElementById("recipient-phone-code").value = e.target.value;
+            });
+        }
+
+        if (saveRecipient) {
+            saveRecipient.addEventListener("click", (e) => {
+                e.preventDefault();
+                const form = document.getElementById("recipient-form");
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+
+                const company = document.getElementById("recipient-company").value;
+                const fname = document.getElementById("recipient-fname").value;
+                const lname = document.getElementById("recipient-lname").value;
+                const address1 = document.getElementById("recipient-address1").value;
+                const address2 = document.getElementById("recipient-address2").value;
+                const city = document.getElementById("recipient-city").value;
+                const postal = document.getElementById("recipient-postal").value;
+                const country = document.getElementById("recipient-country").options[document.getElementById("recipient-country").selectedIndex].text;
+                const phoneCode = document.getElementById("recipient-phone-code").value;
+                const phone = document.getElementById("recipient-phone").value;
+                const email = document.getElementById("recipient-email").value;
+                const website = document.getElementById("recipient-website").value;
+                const currency = document.getElementById("recipient-currency").value;
+                const info = document.getElementById("recipient-info").value;
+
+
+                const recipientBox = document.querySelector("main .grid > div:nth-child(2)");
+
+                if (recipientBox) {
+                    recipientBox.innerHTML = `
+         <h2 class="font-semibold text-black dark:text-white mb-2 sm:mb-3">To</h2>
+         <p class="flex items-center gap-2 text-black dark:text-white text-sm sm:text-base">
+         <i class="fas fa-user"></i>
+         <span class="font-medium">${company || fname + " " + lname}</span>
+         </p>
+
+         <!-- First Name + Last Name -->
+         <p class="text-xs sm:text-sm text-black dark:text-white">
+          ${fname || ""} ${lname || ""}
+         </p>
+
+         <!-- Address -->
+         <p class="text-xs sm:text-sm text-black dark:text-white">
+         ${address1 ? address1 + ", " : ""} 
+         ${address2 ? address2 + ", " : ""} 
+         ${city ? city + " " : ""} 
+         ${postal ? postal + ", " : ""} 
+         ${country || ""}
+         </p>
+
+         <!-- Phone -->
+         <p class="text-xs sm:text-sm text-black dark:text-white">
+         ${phoneCode ? phoneCode + " " : ""}${phone || ""}
+         </p>
+
+         <!-- Email -->
+         <p class="text-xs sm:text-sm text-black dark:text-white">${email || ""}</p>
+
+         <!-- Website -->
+         <p class="text-xs sm:text-sm text-black dark:text-white">${website || ""}</p>
+
+         <!-- Invoice Currency -->
+         <p class="text-xs sm:text-sm text-black dark:text-white">
+         ${document.getElementById("recipient-currency").value ? "Currency: " + document.getElementById("recipient-currency").value : ""}
+         </p>
+
+         <!-- Additional Info -->
+         <p class="text-xs sm:text-sm text-black dark:text-white">
+         ${document.getElementById("recipient-info").value || ""}
+         </p>
+         `;
+                }
+                recipientModal.classList.add("hidden");
+                recipientModal.classList.remove("flex");
+            });
+        }
+
+        const invoiceType = document.getElementById("invoice-type");
+        invoiceType.addEventListener("change", (e) => {
+            console.log("Selected Invoice Type:", e.target.value);
+            // Yahan aap apni logic laga sakte ho
+        });
+
+        senderModal.addEventListener("click", (e) => {
+            if (e.target === senderModal) {
+                senderModal.classList.add("hidden");
+                senderModal.classList.remove("flex");
+            }
+        });
+
+        recipientModal.addEventListener("click", (e) => {
+            if (e.target === recipientModal) {
+                recipientModal.classList.add("hidden");
+                recipientModal.classList.remove("flex");
+            }
+        });
+
+        // Function to increment invoice number 
+        function incrementInvoiceNumber(current) {
+            let prefix = "";
+            let num = current;
+
+            // Separate prefix (alphabets) and number part
+            const match = current.match(/^([A-Z]*)(\d+)$/);
+            if (match) {
+                prefix = match[1];
+                num = match[2];
+            }
+
+            let number = parseInt(num, 10) + 1;
+
+            if (number > 9999) {
+                number = 1;
+                prefix = nextPrefix(prefix);
+            }
+
+            return prefix + number.toString().padStart(4, "0");
+        }
+
+        // Function to get next alphabet prefix
+        function nextPrefix(prefix) {
+            if (prefix === "") return "A";
+
+            let chars = prefix.split("");
+            let i = chars.length - 1;
+
+            while (i >= 0) {
+                if (chars[i] !== "Z") {
+                    chars[i] = String.fromCharCode(chars[i].charCodeAt(0) + 1);
+                    return chars.join("");
+                }
+                chars[i] = "A";
+                i--;
+            }
+            return "A" + chars.join("");
+        }
+
+        // === Daily reset + localStorage logic ===
+        function getTodayInvoiceNumber() {
+            const today = new Date().toLocaleDateString();
+            const savedDate = localStorage.getItem("invoiceDate");
+            let invoiceNo = localStorage.getItem("invoiceNo");
+
+            if (savedDate !== today) {
+                // New day → reset
+                invoiceNo = "0001";
+                localStorage.setItem("invoiceDate", today);
+                localStorage.setItem("invoiceNo", invoiceNo);
+            }
+
+            // Agar same din hai aur invoice already saved hai, use it
+            if (!invoiceNo) {
+                invoiceNo = "0001";
+                localStorage.setItem("invoiceDate", today);
+                localStorage.setItem("invoiceNo", invoiceNo);
+            }
+
+            return invoiceNo;
+        }
+
+        // Handle Save & Download PDF buttons
+        document.addEventListener("DOMContentLoaded", () => {
+            const invoiceInput = document.getElementById("invoice-number");
+
+            // Set initial invoice (no increment on refresh)
+            invoiceInput.value = getTodayInvoiceNumber();
+
+            // 📝 Allow manual edit → save to localStorage
+            invoiceInput.addEventListener("change", () => {
+                let val = invoiceInput.value.trim();
+                if (val === "") val = "0001"; // empty ho to reset
+                localStorage.setItem("invoiceNo", val);
+            });
+
+            function updateInvoice() {
+                const newInvoice = incrementInvoiceNumber(invoiceInput.value);
+                invoiceInput.value = newInvoice;
+                localStorage.setItem("invoiceNo", newInvoice);
+            }
+
+            document.querySelector(".fa-save").closest("button").addEventListener("click", updateInvoice);
+            document.querySelector(".fa-download").closest("button").addEventListener("click", updateInvoice);
+        });
+
+        // ===== Currency Symbol & Sync Logic =====
+        const currencySymbols = {
+            "USD": "$",
+            "PKR": "₨",
+            "INR": "₹",
+        };
+
+        const currencySelect = document.getElementById("currency"); // Invoice summary
+        const recipientCurrency = document.getElementById("recipient-currency"); // Recipient modal
+        const subtotalEl = document.getElementById("subtotal");
+        const taxEl = document.getElementById("tax");
+        const totalEl = document.getElementById("total");
+
+        function updateCurrencySymbol(selectedCurrency) {
+            const symbol = currencySymbols[selectedCurrency] || selectedCurrency;
+
+            subtotalEl.textContent = symbol + "0.00";
+            taxEl.textContent = symbol + "0.00";
+            totalEl.textContent = symbol + "0.00";
+        }
+
+        // Invoice dropdown change
+        if (currencySelect) {
+            currencySelect.addEventListener("change", (e) => {
+                const selected = e.target.value;
+                updateCurrencySymbol(selected);
+
+                // Sync recipient modal dropdown
+                if (recipientCurrency) {
+                    recipientCurrency.value = selected;
+                }
+            });
+        }
+
+        // Recipient modal dropdown change
+        if (recipientCurrency) {
+            recipientCurrency.addEventListener("change", (e) => {
+                const selected = e.target.value;
+                updateCurrencySymbol(selected);
+
+                // Sync invoice summary dropdown
+                if (currencySelect) {
+                    currencySelect.value = selected;
+                }
+            });
+        }
+
+        // Run on load (default PKR)
+        updateCurrencySymbol(currencySelect ? currencySelect.value : "PKR");
+
+        // === Add Options Buttons Logic with Remove ===
+        document.addEventListener("DOMContentLoaded", () => {
+            const addButtons = document.querySelectorAll(".mt-10 button");
+
+            addButtons.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const text = btn.innerText.trim();
+
+                    // 1. Add custom field
+                    if (text.includes("custom field")) {
+                        const container = document.querySelector("#custom-fields") || createCustomFieldContainer();
+                        container.appendChild(createInputField("Custom field"));
+                    }
+
+                    // 2. Add company info (Sender modal)
+                    else if (text.includes("company info")) {
+                        const senderModal = document.getElementById("sender-modal");
+                        if (senderModal) senderModal.classList.remove("hidden");
+                    }
+
+                    // 3. Add client info (Recipient modal)
+                    else if (text.includes("client info")) {
+                        const recipientModal = document.getElementById("recipient-modal");
+                        if (recipientModal) recipientModal.classList.remove("hidden");
+                    }
+
+                    // 4. Add description
+                    else if (text.includes("description")) {
+                        const container = document.querySelector("#description-fields") || createDescriptionContainer();
+                        container.appendChild(createTextareaField("Enter description..."));
+                    }
+
+                    // 5. Add payment
+                    else if (text.includes("payment")) {
+                        const container = document.querySelector("#payment-fields") || createPaymentContainer();
+                        container.appendChild(createInputField("Payment amount", "number"));
+                    }
+                });
+            });
+
+            // ==== Helper Functions ====
+            function createCustomFieldContainer() {
+                const div = document.createElement("div");
+                div.id = "custom-fields";
+                div.className = "mt-4 space-y-2";
+                document.querySelector(".mt-10").after(div);
+                return div;
+            }
+
+            function createDescriptionContainer() {
+                const div = document.createElement("div");
+                div.id = "description-fields";
+                div.className = "mt-4 space-y-2";
+                document.querySelector(".mt-10").after(div);
+                return div;
+            }
+
+            function createPaymentContainer() {
+                const div = document.createElement("div");
+                div.id = "payment-fields";
+                div.className = "mt-4 space-y-2";
+                document.querySelector(".mt-10").after(div);
+                return div;
+            }
+
+            // ==== Field Creators with Remove Button ====
+            function createInputField(placeholder, type = "text") {
+                const wrapper = document.createElement("div");
+                wrapper.className = "flex items-center gap-2";
+
+                const input = document.createElement("input");
+                input.type = type;
+                input.placeholder = placeholder;
+                input.className = "flex-1 border rounded-lg px-3 py-2";
+
+                const removeBtn = document.createElement("button");
+                removeBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                removeBtn.className = "text-red-500 hover:text-red-700 transition";
+                removeBtn.addEventListener("click", () => wrapper.remove());
+
+                wrapper.appendChild(input);
+                wrapper.appendChild(removeBtn);
+
+                return wrapper;
+            }
+
+            function createTextareaField(placeholder) {
+                const wrapper = document.createElement("div");
+                wrapper.className = "flex items-start gap-2";
+
+                const textarea = document.createElement("textarea");
+                textarea.placeholder = placeholder;
+                textarea.className = "flex-1 border rounded-lg px-3 py-2";
+
+                const removeBtn = document.createElement("button");
+                removeBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                removeBtn.className = "text-red-500 hover:text-red-700 transition mt-1";
+                removeBtn.addEventListener("click", () => wrapper.remove());
+
+                wrapper.appendChild(textarea);
+                wrapper.appendChild(removeBtn);
+
+                return wrapper;
+            }
+        });
+
+        // ===== Responsive Right Panel Toggle (Fixed Version) =====
+        document.addEventListener("DOMContentLoaded", () => {
+            const toggleBtn = document.getElementById("toggle-panel-btn");
+            const toggleIcon = document.getElementById("toggle-icon");
+            const rightPanel = document.getElementById("right-panel");
+            let mobilePanel = null; // store reference
+
+            function createMobilePanel() {
+                if (!mobilePanel && rightPanel) {
+                    mobilePanel = document.createElement("div");
+                    mobilePanel.id = "mobile-panel";
+                    mobilePanel.innerHTML = rightPanel.innerHTML;
+                    document.body.appendChild(mobilePanel);
+                }
+            }
+
+            function handleResize() {
+                if (window.innerWidth < 1300) {
+                    createMobilePanel();
+                    if (rightPanel) rightPanel.style.display = "none";
+                } else {
+                    if (mobilePanel) mobilePanel.remove();
+                    mobilePanel = null;
+                    if (rightPanel) rightPanel.style.display = "";
+                }
+            }
+
+            // Run once at start and on resize
+            handleResize();
+            window.addEventListener("resize", handleResize);
+
+            // Toggle open/close
+            toggleBtn.addEventListener("click", () => {
+                if (!mobilePanel) return;
+                mobilePanel.classList.toggle("show");
+                toggleIcon.classList.toggle("fa-chevron-up");
+                toggleIcon.classList.toggle("fa-chevron-down");
+            });
+        });
+        // =========Custom Field========== //
+        function openCustomFieldModal() {
+            const modal = document.getElementById("custom-field-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeCustomFieldModal() {
+            const modal = document.getElementById("custom-field-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            document.body.style.overflow = "auto";
+        }
+        // ✅ Add Another Field
+        function addAnotherField() {
+            const container = document.getElementById("fields-container");
+            let firstField = container.querySelector(".field-box");
+
+            // agar sab delete ho gaye hain to ek new default field bana do
+            if (!firstField) {
+                const defaultHTML = `
+      <div class="border border-gray-200 dark:border-gray-700 rounded-xl p-5 space-y-5 field-box bg-gray-50 dark:bg-gray-700/50">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            Display location <span class="text-red-500">*</span>
+          </label>
+          <select class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500">
+            <option>-</option>
+            <option>Bellow From (Sender)</option>
+            <option>Bellow To (Reciver)</option>
+            <option>Above Details</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            Name <span class="text-red-500">*</span>
+          </label>
+          <input type="text" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Enter field name">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            Content <span class="text-red-500">*</span>
+          </label>
+          <textarea rows="3" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Enter content here"></textarea>
+        </div>
+        <div>
+          <button onclick="deleteField(this)" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2">
+            <i class="fas fa-trash"></i> Delete
+          </button>
+        </div>
+      </div>`;
+                container.insertAdjacentHTML("beforeend", defaultHTML);
+                return;
+            }
+
+            // clone karo normal field
+            const newField = firstField.cloneNode(true);
+            newField.querySelectorAll("input, textarea, select").forEach(el => el.value = "");
+            newField.classList.add("animate-fadeIn");
+            container.appendChild(newField);
+            container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+        }
+
+        // Delete Field (from modal)
+        function deleteField(button) {
+            const container = document.getElementById("fields-container");
+            const field = button.closest(".field-box");
+            if (container.querySelectorAll(".field-box").length > 1) {
+                field.remove();
+            } else {
+                alert("At least one field is required!");
+            }
+        }
+
+        // Main Logic
+        document.addEventListener("DOMContentLoaded", () => {
+            const setButton = document.querySelector("#custom-field-modal button.bg-blue-600 i.fa-check");
+            if (setButton) {
+                setButton.closest("button").addEventListener("click", function () {
+                    const fields = document.querySelectorAll("#fields-container .field-box");
+
+                    fields.forEach(field => {
+                        const displayLocation = field.querySelector("select").value.trim();
+                        const nameInput = field.querySelector("input");
+                        const contentInput = field.querySelector("textarea");
+                        const name = nameInput.value.trim();
+                        const content = contentInput.value.trim();
+
+                        if (!name || !content) return;
+
+                        // ✅ Create shared horizontal row
+                        const grid = document.querySelector(".grid");
+                        let customRow = document.getElementById("custom-fields-row");
+                        if (!customRow) {
+                            customRow = document.createElement("div");
+                            customRow.id = "custom-fields-row";
+                            customRow.className = "flex justify-between items-start gap-4 mt-4";
+                            grid.insertAdjacentElement("afterend", customRow);
+                        }
+
+                        // Helper for field creation
+                        function createField(containerId, align = "left") {
+                            let container = document.getElementById(containerId);
+                            if (!container) {
+                                container = document.createElement("div");
+                                container.id = containerId;
+                                container.className = `w-[50%] space-y-2 ${align === "right" ? "ml-auto" : ""}`;
+                                customRow.appendChild(container);
+                            }
+
+                            // Avoid duplicate by name
+                            const exists = Array.from(container.children).find(div => {
+                                const n = div.querySelector(".custom-field-name")?.textContent?.trim();
+                                return n === name;
+                            });
+                            if (exists) return;
+
+                            // Create new field
+                            const fieldDiv = document.createElement("div");
+                            fieldDiv.className =
+                                "flex justify-between items-start gap-4 p-3 border border-gray-300 rounded-lg bg-gray-50 dark:bg-gray-700/50";
+                            fieldDiv.innerHTML = `
+            <div>
+              <p class="custom-field-name font-semibold text-gray-800 dark:text-gray-100">${name}</p>
+              <p class="custom-field-content text-gray-700 dark:text-gray-300 text-sm">${content}</p>
+            </div>
+            <div class="flex gap-2">
+              <button class="edit-btn text-blue-600 hover:text-blue-800 font-medium">Edit</button>
+              <button class="delete-btn text-red-600 hover:text-red-800 font-medium">Delete</button>
+            </div>
+          `;
+
+                            // 🗑️ Delete Field (also from modal)
+                            fieldDiv.querySelector(".delete-btn").addEventListener("click", () => {
+                                fieldDiv.remove();
+                                const fieldBoxes = document.querySelectorAll("#fields-container .field-box");
+                                fieldBoxes.forEach(fb => {
+                                    const fbName = fb.querySelector("input").value.trim();
+                                    if (fbName === name) {
+                                        fb.remove(); // ✅ remove from modal too
+                                    }
+                                });
+                            });
+
+                            // ✏️ Edit Field
+                            const editBtn = fieldDiv.querySelector(".edit-btn");
+                            editBtn.addEventListener("click", () => {
+                                const nameEl = fieldDiv.querySelector(".custom-field-name");
+                                const contentEl = fieldDiv.querySelector(".custom-field-content");
+
+                                const newNameInput = document.createElement("input");
+                                newNameInput.type = "text";
+                                newNameInput.value = nameEl.textContent.trim();
+                                newNameInput.className = "border border-gray-300 rounded px-2 py-1 w-full text-sm mb-1";
+
+                                const newContentInput = document.createElement("textarea");
+                                newContentInput.rows = 2;
+                                newContentInput.value = contentEl.textContent.trim();
+                                newContentInput.className = "border border-gray-300 rounded px-2 py-1 w-full text-sm mb-2";
+
+                                const textContainer = document.createElement("div");
+                                textContainer.appendChild(newNameInput);
+                                textContainer.appendChild(newContentInput);
+
+                                nameEl.replaceWith(textContainer);
+                                contentEl.remove();
+
+                                editBtn.textContent = "Save";
+                                editBtn.classList.add("text-green-600");
+                                editBtn.classList.remove("text-blue-600");
+
+                                editBtn.onclick = () => {
+                                    const updatedName = newNameInput.value.trim();
+                                    const updatedContent = newContentInput.value.trim();
+                                    if (!updatedName || !updatedContent) return alert("Please fill all fields!");
+
+                                    textContainer.innerHTML = `
+                <p class="custom-field-name font-semibold text-gray-800 dark:text-gray-100">${updatedName}</p>
+                <p class="custom-field-content text-gray-700 dark:text-gray-300 text-sm">${updatedContent}</p>
+              `;
+                                    editBtn.textContent = "Edit";
+                                    editBtn.classList.remove("text-green-600");
+                                    editBtn.classList.add("text-blue-600");
+                                };
+                            });
+
+                            container.appendChild(fieldDiv);
+                        }
+
+                        // ✅ BELOW FROM (SENDER)
+                        if (displayLocation === "Bellow From (Sender)") {
+                            createField("sender-custom-fields", "left");
+                        }
+
+                        // ✅ BELOW TO (RECEIVER)
+                        if (displayLocation === "Bellow To (Reciver)") {
+                            createField("receiver-custom-fields", "right");
+                        }
+                    });
+
+                    closeCustomFieldModal();
+                });
+            }
+        });
+
+        const templateSelect = document.querySelector("select");
+
+        templateSelect.addEventListener("change", async () => {
+            const selectedTemplate = templateSelect.value.trim();
+
+            // Get user info from localStorage
+            const user = JSON.parse(localStorage.getItem("user"));
+
+            // Check if user is logged in
+            const userEmail = user && !user.isGuest ? user.email : "guest";
+
+            try {
+                const res = await fetch("http://localhost:5000/api/template", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        userEmail,
+                        templateName: selectedTemplate,
+                    }),
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    console.log("✅ Template saved:", data.message);
+
+                    // Update user in localStorage (optional)
+                    if (user && !user.isGuest) {
+                        user.templateName = selectedTemplate;
+                        localStorage.setItem("user", JSON.stringify(user));
+                    }
+                } else {
+                    console.error("❌ Error:", data.message);
+                }
+            } catch (err) {
+                console.error("❌ Request failed:", err);
+            }
+        });
+
+
+
+
+
+
+
+
+    </script>
+
+</body>
+
+</html>

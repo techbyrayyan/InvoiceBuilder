@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="./output.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Invoice Builder</title>
+  <script src="https://kit.fontawesome.com/4a6ee406ca.js" crossorigin="anonymous"></script>
+
+  <!-- Modern Stylish Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body
+  class="font-sans bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-900 dark:to-gray-800 text-gray-900 dark:text-gray-100 min-h-screen flex items-center justify-center p-4">
+
+
+
+  <!-- Login Card -->
+  <div
+    class="w-full max-w-md p-8 bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-gray-200 dark:border-gray-700 transform transition hover:scale-[1.01]">
+    <div class="flex justify-center mb-6">
+      <i class="fa-solid fa-file-invoice text-6xl text-blue-600 dark:text-blue-400 drop-shadow-md"></i>
+    </div>
+
+    <h2 class="text-2xl sm:text-3xl font-extrabold text-center mb-6">Free Invoice Builder Login</h2>
+
+    <form class="space-y-5" onsubmit="return false;">
+      <div>
+        <label class="block text-sm font-semibold mb-2">Email address <span class="text-red-500">*</span></label>
+        <input type="email" required placeholder="Enter your email"
+          class="w-full px-4 py-3 border rounded-xl bg-white text-gray-900 dark:bg-gray-700 dark:text-white dark:border-gray-600 focus:ring-2 focus:ring-blue-500 outline-none transition">
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold mb-2">Password <span class="text-red-500">*</span></label>
+        <div class="relative">
+          <input type="password" required placeholder="Enter your password" id="password"
+            class="w-full px-4 py-3 border rounded-xl bg-white text-gray-900 dark:bg-gray-700 dark:text-white dark:border-gray-600 focus:ring-2 focus:ring-blue-500 outline-none transition">
+
+          <button type="button" id="togglePassword"
+            class="absolute right-3 top-3 text-gray-500 dark:text-gray-300 hover:text-blue-500 transition">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between text-sm gap-2 sm:gap-0">
+        <label class="flex items-center">
+          <input type="checkbox" class="mr-2 accent-blue-600"> Remember me
+        </label>
+        <a href="#" class="text-blue-600 hover:underline font-medium">Forgot password?</a>
+      </div>
+
+      <button type="submit"
+        class="w-full py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-semibold shadow-md">
+        Login
+      </button>
+
+      <p class="text-center text-sm">
+        Don’t have an account?
+        <a href="#" id="openSignup" class="text-blue-600 font-semibold hover:underline">Sign up here</a>
+      </p>
+    </form>
+
+    <!-- Continue as Guest -->
+    <div class="mt-6">
+      <button type="button" id="guestbtn"
+        class="w-full py-3 border bg-gradient-to-r from-blue-600 to-blue-700 border-gray-300 dark:border-gray-600 rounded-xl flex items-center justify-center gap-2 text-white hover:from-blue-700 hover:to-blue-800 transition font-semibold shadow-md text-sm sm:text-base">
+        <i class="fa-solid fa-file-invoice"></i> Continue as guest
+      </button>
+    </div>
+  </div>
+
+  <!-- Sign Up Modal -->
+  <div id="signupModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div
+      class="w-full max-w-lg bg-white dark:bg-gray-800 rounded-3xl shadow-2xl p-8 relative border border-gray-200 dark:border-gray-700">
+
+      <!-- Close Button -->
+      <button id="closeSignup"
+        class="absolute top-4 right-4 text-gray-500 dark:text-gray-300 hover:text-red-500 transition">
+        <i class="fa-solid fa-xmark text-2xl"></i>
+      </button>
+
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-center mb-6">Sign up free</h2>
+
+      <form class="space-y-5">
+        <!-- Tabs: Individual / Company -->
+        <div class="flex justify-center gap-4">
+          <button type="button" id="btn-individual"
+            class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold shadow-md">Individual</button>
+          <button type="button" id="btn-company"
+            class="px-4 py-2 rounded-xl bg-gray-200 dark:bg-gray-700 dark:text-white font-semibold hover:bg-blue-600 hover:text-white transition">Company</button>
+        </div>
+
+        <!-- Service Type -->
+        <div class="flex justify-center gap-3 mt-4">
+          <button type="button"
+            class="service-btn px-3 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold shadow-md">Online</button>
+          <button type="button"
+            class="service-btn px-3 py-2 rounded-xl bg-gray-200 dark:bg-gray-700 dark:text-white text-sm font-semibold hover:bg-blue-600 hover:text-white transition">Offline</button>
+          <button type="button"
+            class="service-btn px-3 py-2 rounded-xl bg-gray-200 dark:bg-gray-700 dark:text-white text-sm font-semibold hover:bg-blue-600 hover:text-white transition">Online
+            & Offline</button>
+        </div>
+
+        <!-- Business Line -->
+        <div>
+          <label class="block text-sm font-semibold mb-1">Business line <span class="text-red-500">*</span></label>
+          <select
+            class="w-full px-4 py-3 border rounded-xl bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600 focus:ring-2 focus:ring-blue-500 outline-none">
+            <option>-</option>
+            <option>Professional & Service Provider</option>
+            <option>Merchant & Seller</option>
+            <option>Marketing & Tourism</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <!-- Name / Company Inputs -->
+        <div id="nameFields" class="flex gap-3">
+          <input type="text" placeholder="First name *" required
+            class="w-1/2 px-4 py-3 border rounded-xl bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600 focus:ring-2 focus:ring-blue-500 outline-none">
+          <input type="text" placeholder="Last name *" required
+            class="w-1/2 px-4 py-3 border rounded-xl bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600 focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+        <div id="companyField" class="hidden">
+          <input type="text" placeholder="Company name *"
+            class="w-full px-4 py-3 border rounded-xl bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600 focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+
+        <input type="email" placeholder="Email address *" required
+          class="w-full px-4 py-3 border rounded-xl bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600 focus:ring-2 focus:ring-blue-500 outline-none">
+
+        <div class="flex gap-3">
+          <div class="relative w-1/2">
+            <input type="password" placeholder="Password *" required id="signupPassword"
+              class="w-full px-4 py-3 border rounded-xl bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600 focus:ring-2 focus:ring-blue-500 outline-none">
+            <button type="button" id="toggleSignupPassword"
+              class="absolute right-3 top-3 text-gray-500 dark:text-gray-300 hover:text-blue-500 transition">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+          <div class="relative w-1/2">
+            <input type="password" placeholder="Confirm password *" required id="signupConfirm"
+              class="w-full px-4 py-3 border rounded-xl bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600 focus:ring-2 focus:ring-blue-500 outline-none">
+            <button type="button" id="toggleSignupConfirm"
+              class="absolute right-3 top-3 text-gray-500 dark:text-gray-300 hover:text-blue-500 transition">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <label class="flex items-center text-sm">
+          <input type="checkbox" class="mr-2 accent-blue-600"> Allow occasional updates
+        </label>
+
+        <button type="submit"
+          class="w-full py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl hover:from-blue-700 hover:to-blue-800 transition font-semibold shadow-md">
+          Create account
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Login Password Toggle
+    const passwordInput = document.getElementById("password");
+    const togglePassword = document.getElementById("togglePassword");
+    const toggleIcon = togglePassword.querySelector("i");
+    togglePassword.addEventListener("click", () => {
+      const isPassword = passwordInput.type === "password";
+      passwordInput.type = isPassword ? "text" : "password";
+      toggleIcon.classList.toggle("fa-eye");
+      toggleIcon.classList.toggle("fa-eye-slash");
+    });
+
+    // Signup Password Toggles
+    function setupToggle(btnId, inputId) {
+      const btn = document.getElementById(btnId);
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector("i");
+      btn.addEventListener("click", () => {
+        const isPassword = input.type === "password";
+        input.type = isPassword ? "text" : "password";
+        icon.classList.toggle("fa-eye");
+        icon.classList.toggle("fa-eye-slash");
+      });
+    }
+    setupToggle("toggleSignupPassword", "signupPassword");
+    setupToggle("toggleSignupConfirm", "signupConfirm");
+
+    document.getElementById("guestbtn").addEventListener("click", () => {
+      localStorage.setItem("user", JSON.stringify({ email: "guest", isGuest: true }));
+      window.location.href = "guestpage.html";
+    });
+
+    // Signup Modal Logic
+    document.getElementById("openSignup").addEventListener("click", (e) => {
+      e.preventDefault();
+      document.getElementById("signupModal").classList.remove("hidden");
+      document.getElementById("signupModal").classList.add("flex");
+
+      // 🔹 Default Individual select karo
+      btnIndividual.click();
+
+      // 🔹 Default Online button select karo
+      activateServiceButton(serviceBtns[0]);
+    });
+    document.getElementById("closeSignup").addEventListener("click", () => {
+      document.getElementById("signupModal").classList.add("hidden");
+      document.getElementById("signupModal").classList.remove("flex");
+    });
+
+
+    // Switch between Individual / Company
+    const btnIndividual = document.getElementById("btn-individual");
+    const btnCompany = document.getElementById("btn-company");
+    const nameFields = document.getElementById("nameFields");
+    const companyField = document.getElementById("companyField");
+    const serviceBtns = document.querySelectorAll(".service-btn");
+
+    function activateButton(activeBtn, inactiveBtn) {
+      activeBtn.classList.add("bg-blue-600", "text-white");
+      activeBtn.classList.remove("bg-gray-200", "dark:bg-gray-700");
+
+      inactiveBtn.classList.remove("bg-blue-600", "text-white");
+      inactiveBtn.classList.add("bg-gray-200", "dark:bg-gray-700");
+    }
+
+    // Update service buttons text
+    function updateServiceText(type) {
+      if (type === "individual") {
+        serviceBtns[0].textContent = "Online (Individual)";
+        serviceBtns[1].textContent = "Offline (Individual)";
+        serviceBtns[2].textContent = "Online & Offline (Individual)";
+      } else {
+        serviceBtns[0].textContent = "Online (Company)";
+        serviceBtns[1].textContent = "Offline (Company)";
+        serviceBtns[2].textContent = "Online & Offline (Company)";
+      }
+    }
+
+    // Service button activation
+    function activateServiceButton(activeBtn) {
+      serviceBtns.forEach(btn => {
+        btn.classList.remove("bg-blue-600", "text-white");
+        btn.classList.add("bg-gray-200", "dark:bg-gray-700", "dark:text-white");
+      });
+      activeBtn.classList.add("bg-blue-600", "text-white");
+      activeBtn.classList.remove("bg-gray-200", "dark:bg-gray-700");
+    }
+
+    serviceBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        activateServiceButton(btn);
+      });
+    });
+
+    btnIndividual.addEventListener("click", () => {
+      activateButton(btnIndividual, btnCompany);
+      nameFields.classList.remove("hidden");
+      companyField.classList.add("hidden");
+    });
+
+    btnCompany.addEventListener("click", () => {
+      activateButton(btnCompany, btnIndividual);
+      nameFields.classList.add("hidden");
+      companyField.classList.remove("hidden");
+    });
+
+    // LOGIN
+    document.querySelector("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const email = document.querySelector("input[type='email']").value;
+      const password = document.querySelector("#password").value;
+
+      const res = await fetch("http://localhost:5000/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        // Save user info to localStorage
+        localStorage.setItem("user", JSON.stringify(data.user));
+        window.location.href = "login.html";
+      } else {
+        alert(data.message);
+      }
+    });
+
+    // SIGNUP
+    document.querySelector("#signupModal form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const firstName = document.querySelector("#nameFields input:first-child").value;
+      const lastName = document.querySelector("#nameFields input:last-child").value;
+      const email = document.querySelector("#signupModal input[type='email']").value;
+      const password = document.querySelector("#signupPassword").value;
+
+      const res = await fetch("http://localhost:5000/api/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ firstName, lastName, email, password }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        alert("Signup successful! Please login now.");
+        document.getElementById("signupModal").classList.add("hidden");
+      } else {
+        alert(data.message);
+      }
+    });
+
+    // ===== Password Strength Checker for Signup =====
+    const signupPasswordInput = document.getElementById("signupPassword");
+    const signupConfirmInput = document.getElementById("signupConfirm");
+    const createAccountBtn = document.querySelector("#signupModal button[type='submit']");
+
+    // Create strength indicator
+    const strengthText = document.createElement("p");
+    strengthText.className = "text-sm mt-1 font-semibold";
+    signupPasswordInput.parentElement.after(strengthText);
+
+    // Function to check password strength
+    function checkPasswordStrength(password) {
+      let strength = 0;
+      if (password.length >= 8) strength++;
+      if (/[A-Z]/.test(password)) strength++;
+      if (/[0-9]/.test(password)) strength++;
+      if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+      if (strength <= 1) return "Weak";
+      if (strength === 2 || strength === 3) return "Medium";
+      if (strength === 4) return "Strong";
+    }
+
+    // Event Listener: Live check while typing
+    signupPasswordInput.addEventListener("input", () => {
+      const password = signupPasswordInput.value;
+      const strength = checkPasswordStrength(password);
+
+      if (!password) {
+        strengthText.textContent = "";
+        createAccountBtn.disabled = true;
+        createAccountBtn.classList.add("opacity-50", "cursor-not-allowed");
+        return;
+      }
+
+      if (strength === "Weak") {
+        strengthText.textContent = "Weak";
+        strengthText.style.color = "red";
+        createAccountBtn.disabled = true;
+        createAccountBtn.classList.add("opacity-50", "cursor-not-allowed");
+      } else if (strength === "Medium") {
+        strengthText.textContent = "Medium";
+        strengthText.style.color = "orange";
+        createAccountBtn.disabled = true;
+        createAccountBtn.classList.add("opacity-50", "cursor-not-allowed");
+      } else {
+        strengthText.textContent = "Strong";
+        strengthText.style.color = "green";
+        createAccountBtn.disabled = false;
+        createAccountBtn.classList.remove("opacity-50", "cursor-not-allowed");
+      }
+    });
+    signupConfirmInput.addEventListener("input", () => {
+      const confirm = signupConfirmInput.value;
+      const password = signupPasswordInput.value;
+
+      if (confirm && confirm !== password) {
+        signupConfirmInput.style.borderColor = "red";
+      } else {
+        signupConfirmInput.style.borderColor = "";
+      }
+    });
+
+
+
+  </script>
+</body>
+
+</html>

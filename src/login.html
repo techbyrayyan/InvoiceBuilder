@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dashboard — Invoice Builder</title>
+
+    <!-- Tailwind CDN (for quick prototype) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome -->
+    <script src="https://kit.fontawesome.com/4a6ee406ca.js" crossorigin="anonymous"></script>
+
+    <!-- Modern font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        }
+
+        /* subtle scrollbar for desktop */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.08);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-gray-100 text-gray-800">
+
+    <div class="flex min-h-screen">
+        <!-- SIDEBAR -->
+        <aside class="w-72 bg-slate-800 text-slate-100 flex flex-col justify-between">
+            <div class="p-6">
+                <a class="flex items-center gap-3 mb-8" href="#">
+                    <div
+                        class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow">
+                        <i class="fa-solid fa-file-invoice text-white"></i>
+                    </div>
+                    <div>
+                        <div class="text-lg font-bold">Invoice Builder</div>
+                        <div class="text-xs text-slate-300">Create & manage invoices</div>
+                    </div>
+                </a>
+
+                <nav class="space-y-1">
+                    <button class="w-full text-left flex items-center gap-3 px-4 py-2 rounded bg-slate-700/60">
+                        <i class="fa-solid fa-file-invoice fa-fw w-4"></i>
+                        <span class="font-medium">Invoices</span>
+                    </button>
+
+                    <button class="w-full text-left flex items-center gap-3 px-4 py-2 rounded hover:bg-slate-700/40">
+                        <i class="fa-solid fa-user-friends fa-fw w-4"></i>
+                        <span>Clients</span>
+                    </button>
+
+                    <button class="w-full text-left flex items-center gap-3 px-4 py-2 rounded hover:bg-slate-700/40">
+                        <i class="fa-solid fa-gear fa-fw w-4"></i>
+                        <span>My settings</span>
+                    </button>
+
+                    <div class="border-t border-slate-700 my-4"></div>
+
+                    <button class="w-full text-left flex items-center gap-3 px-4 py-2 rounded hover:bg-slate-700/40">
+                        <i class="fa-solid fa-globe fa-fw w-4"></i>
+                        <span>International payments</span>
+                    </button>
+
+                    <button class="w-full text-left flex items-center gap-3 px-4 py-2 rounded hover:bg-slate-700/40">
+                        <i class="fa-solid fa-envelope fa-fw w-4"></i>
+                        <span>Contact us</span>
+                    </button>
+                </nav>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 p-10">
+            <div class="max-w-6xl mx-auto">
+                <div class="flex items-center justify-between mb-6">
+                    <h1 class="text-3xl font-extrabold">Recent invoices</h1>
+                    <button id="newInvoiceBtn"
+                        class="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700">
+                        <i class="fa-solid fa-plus"></i> New
+                    </button>
+                </div>
+
+                <div class="p-8 bg-white rounded-lg shadow-sm mb-10">
+                    <p class="text-center text-slate-500 py-8">Nothing to see here yet. Click 'New' above to get
+                        started!</p>
+                </div>
+
+                <h2 class="text-2xl font-semibold mb-4">All invoices</h2>
+
+                <div class="bg-white rounded-lg shadow-sm border">
+                    <table class="min-w-full">
+                        <thead class="text-slate-600 text-sm">
+                            <tr>
+                                <th class="px-6 py-4 text-left">Invoice No# <i
+                                        class="fa-solid fa-sort ml-2 text-xs"></i></th>
+                                <th class="px-6 py-4 text-left">Invoice Type <i
+                                        class="fa-solid fa-sort ml-2 text-xs"></i></th>
+                                <th class="px-6 py-4 text-left">Client <i class="fa-solid fa-sort ml-2 text-xs"></i>
+                                </th>
+                                <th class="px-6 py-4 text-left">Issue Date <i class="fa-solid fa-sort ml-2 text-xs"></i>
+                                </th>
+                                <th class="px-6 py-4 text-left">Due Date <i class="fa-solid fa-sort ml-2 text-xs"></i>
+                                </th>
+                                <th class="px-6 py-4 text-left">Total Value <i
+                                        class="fa-solid fa-sort ml-2 text-xs"></i></th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoiceTableBody" class="text-sm text-slate-700">
+                            <!-- empty for now -->
+                            <tr>
+                                <td colspan="6" class="px-6 py-12 text-center text-slate-400">No invoices yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <footer class="mt-12 text-center text-xs text-slate-500">
+                    © Copyright <span id="year"></span>, All Rights Reserved &nbsp;&nbsp; Terms & Conditions
+                    &nbsp;&nbsp; Privacy Policy
+                </footer>
+            </div>
+        </main>
+    </div>
+
+
+
+
+    <script>
+        // helper
+        function $(sel) { return document.querySelector(sel); }
+
+        // set year
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // user menu toggle
+        const userMenuBtn = document.getElementById('userMenuBtn');
+        const userMenu = document.getElementById('userMenu');
+        // userMenuBtn.addEventListener('click', () => userMenu.classList.toggle('hidden'));
+
+        // Elements
+        const sidebarUserName = document.getElementById('sidebarUserName');
+        const sidebarUserEmail = document.getElementById('sidebarUserEmail');
+        const loginModal = document.getElementById('loginModal');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const performLogin = document.getElementById('performLogin');
+        const loginForm = document.getElementById('loginForm');
+        const loginEmail = document.getElementById('loginEmail');
+        const loginPassword = document.getElementById('loginPassword');
+
+        // show/hide modal helpers
+        function openLoginModal() {
+            loginModal.classList.remove('hidden');
+            loginModal.classList.add('flex');
+        }
+        function closeLoginModal() {
+            loginModal.classList.add('hidden');
+            loginModal.classList.remove('flex');
+        }
+
+        document.getElementById("newInvoiceBtn").addEventListener("click", () => {
+            window.location.href = "user.html";
+        });
+
+        
+
+
+
+
+
+    </script>
+</body>
+
+</html>
